@@ -1,0 +1,2 @@
+# SafeBishkek
+AIU Hackathon
