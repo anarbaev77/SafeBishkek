@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgis/postgis:16-3.7
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: safebishkek
+      POSTGRES_USER: safebishkek
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - safebishkek_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U safebishkek -d safebishkek"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  safebishkek_pgdata:
