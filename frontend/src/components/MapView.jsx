@@ -147,7 +147,7 @@ export default function MapView() {
           <p>Выберите начало и конец пути, чтобы сравнить варианты.</p>
         </section>}
 
-        {!isDemo && <section className="report-panel">
+        {<section className="report-panel">
           <button className="button-secondary report-toggle" onClick={() => {
             setIsReporting(!isReporting);
             setReportLocation(null);

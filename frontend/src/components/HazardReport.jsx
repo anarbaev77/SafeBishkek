@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { api } from '../services/api.js';
+import { api, isDemo } from '../services/api.js';
 import { useRequest } from '../services/useRequest.js';
 import { hazardCategories } from '../data/hazardCategories.js';
 
@@ -34,13 +34,25 @@ export default function HazardReport({ location, onClose, onChangeLocation }) {
       onClose();
     }}>
       <header className="dialog-header">
-        <h2 id="report-title">{isSubmitted ? 'Сообщение отправлено' : 'Сообщить об опасности'}</h2>
+        <h2 id="report-title">
+  {isSubmitted
+    ? (isDemo ? 'Демо: отправка имитирована' : 'Сообщение отправлено')
+    : 'Сообщить об опасности'}
+</h2>
         <button type="button" className="button-secondary close-dialog" aria-label="Закрыть" onClick={onClose}>×</button>
       </header>
       {isSubmitted ? <div className="report-success">
         <span className="success-mark" aria-hidden="true">✓</span>
-        <p role="status">Сообщение принято и ожидает модерации.</p>
-        <p>После проверки опасность может появиться на карте.</p>
+      <p role="status">
+  {isDemo
+    ? 'Демо: отправка выполнена только в браузере. Сообщение не отправлено на сервер и не сохранено.'
+    : 'Сообщение принято и ожидает модерации.'}
+</p>
+<p>
+  {isDemo
+    ? 'Это демонстрационная запись. Она не появится на публичной карте.'
+    : 'После проверки опасность может появиться на карте.'}
+</p>
         <button type="button" onClick={onClose}>Вернуться к карте</button>
       </div> : <form className="report-form" onSubmit={submit}>
         <div className="report-location">
