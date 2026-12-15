@@ -1,0 +1,14 @@
+# SafeBishkek Backend API v1.2
+
+# API framework
+fastapi==0.168.1
+uvicorn==0.57.0
+
+# Data validation
+pydantic==2.14.4
+
+# ASGI and middleware
+starlette==1.10.0
+
+# Geographic validation
+shapely==2.2.0

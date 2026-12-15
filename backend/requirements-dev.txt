@@ -1,0 +1,7 @@
+# SafeBishkek Backend API v1.2
+# Development and testing dependencies
+
+-r requirements.txt
+
+# HTTP client for FastAPI TestClient
+httpx2==2.18.1
