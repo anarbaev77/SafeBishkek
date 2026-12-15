@@ -1,4 +1,4 @@
-import { api } from '../services/api.js';
+import { api, isDemo } from '../services/api.js';
 import { useRequest } from '../services/useRequest.js';
 import { hazardCategories } from '../data/hazardCategories.js';
 
@@ -43,7 +43,13 @@ export default function HazardReport({ location }) {
         {report.status === 'loading' ? 'Отправляем…' : 'Отправить на модерацию'}
       </button>
       {report.error && <p role="alert">{report.error.message}</p>}
-      {report.data?.status === 'pending' && <p role="status">Сообщение принято и ожидает модерации.</p>}
+      {report.data?.status === 'pending' && (
+  <p role="status">
+    {isDemo
+      ? 'Демо: отправка успешна. Сообщение не отправлено на сервер.'
+      : 'Сообщение принято и ожидает модерации.'}
+  </p>
+)}
     </form>
   );
 }

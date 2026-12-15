@@ -1,6 +1,6 @@
 import { ApiError } from './ApiError.js';
 
-const configuredUrl = import.meta.env.VITE_API_URL;
+const configuredUrl = import.meta.env.VITE_API_URL?.trim();
 const baseUrl = configuredUrl?.trim().replace(/\/+$/, '');
 export const isDemo = !configuredUrl;
 

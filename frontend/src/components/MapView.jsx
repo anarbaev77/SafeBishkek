@@ -121,7 +121,7 @@ export default function MapView() {
           setPoints({ A, B });
           setFocus(A);
         })} disabled={demoPoints.status === 'loading'}>Выбрать контрольные точки</button>}
-        {!isDemo && <button onClick={() => {
+        {<button onClick={() => {
           setIsReporting(!isReporting);
           setReportLocation(null);
         }}>{isReporting ? 'Отменить сообщение' : 'Сообщить об опасности'}</button>}

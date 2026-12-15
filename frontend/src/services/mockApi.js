@@ -37,7 +37,29 @@ function unavailable() {
 export const mockApi = {
   health: unavailable,
   getEnvironment: unavailable,
-  reportHazard: unavailable,
+  reportHazard({ category, severity, description, location }, signal) {
+  signal?.throwIfAborted();
+
+  const now = new Date().toISOString();
+
+  return {
+    id: globalThis.crypto?.randomUUID?.() ??
+  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, char => {
+    const random = Math.floor(Math.random() * 16);
+    const value = char === 'x' ? random : (random & 0x3) | 0x8;
+    return value.toString(16);
+  }),
+    category,
+    severity,
+    description,
+    location,
+    status: 'pending',
+    source: 'demo',
+    created_at: now,
+    updated_at: now,
+    expires_at: null
+  };
+},
   getModerationHazards: unavailable,
   moderateHazard: unavailable,
 
