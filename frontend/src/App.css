@@ -91,30 +91,84 @@ button:disabled {
   margin-top: 12px;
 }
 
-.crash-marker {
+.hazard-marker {
   display: grid;
   place-items: center;
 }
 
-.crash-symbol {
-  display: inline-grid;
+.hazard-marker > span {
+  display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
   border: 2px solid white;
-  border-radius: 6px;
-  background: #8c2345;
+  border-radius: 50%;
   color: white;
   font-weight: 700;
-  line-height: 1;
-  flex-shrink: 0;
+  box-shadow: 0 1px 5px #0005;
 }
 
-.crash-marker .crash-symbol {
-  width: 30px;
-  height: 30px;
-  font-size: 18px;
-  box-shadow: 0 1px 5px #0005;
+.hazard-filter,
+.report-form,
+.environment {
+  margin-top: 16px;
+}
+
+.hazard-filter {
+  min-width: 0;
+  border: 1px solid #bfcacc;
+  border-radius: 8px;
+}
+
+.route-actions {
+  align-items: end;
+  margin-bottom: 12px;
+}
+
+.route-actions label,
+.report-form label {
+  display: grid;
+  gap: 6px;
+}
+
+.route-actions input,
+.route-actions select,
+.report-form select,
+.report-form textarea {
+  min-height: 44px;
+  width: 100%;
+  max-width: 100%;
+  font: inherit;
+}
+
+.route-actions label {
+  max-width: 100%;
+}
+
+.route-card dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+}
+
+.route-card dd {
+  margin: 0;
+  text-align: right;
+}
+
+.report-form {
+  display: grid;
+  gap: 12px;
+  max-width: 420px;
+}
+
+.demo-warning {
+  color: #754413;
+}
+
+.place-results {
+  padding: 0;
+  list-style: none;
 }
 
 @media (max-width: 600px) {

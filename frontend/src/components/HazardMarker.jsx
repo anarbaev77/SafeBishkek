@@ -1,40 +1,39 @@
+import { divIcon, point } from 'leaflet';
+import { Marker, Popup } from 'react-leaflet';
+import { hazardCategories } from '../data/hazardCategories.js';
 
-import { CircleMarker, Popup } from 'react-leaflet';
-
-const categories = {
-  ICE: { name: 'Гололёд', color: '#dc2626' },
-  SNOW: { name: 'Снег', color: '#2563eb' },
-  SIDEWALK: { name: 'Проблемы тротуаров', color: '#ea580c' },
-  LIGHTING: { name: 'Плохое освещение', color: '#9333ea' }
+const icons = Object.fromEntries(Object.entries(hazardCategories).map(([category, { color }]) => [
+  category,
+  divIcon({
+    className: 'hazard-marker',
+    html: '<span aria-hidden="true" style="background:' + color + '">!</span>',
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
+    popupAnchor: [0, -16]
+  })
+]));
+const popupPadding = point(12, 12);
+const sourceLabels = {
+  demo: 'Демо-данные',
+  model: 'Модельные данные',
+  real: 'Пользовательский или полевой источник'
 };
 
-function HazardMarker({ hazard }) {
-  const category = categories[hazard.category] || {
-    name: 'Другая опасность',
-    color: '#777777'
-  };
-
+export default function HazardMarker({ hazard }) {
+  const { label } = hazardCategories[hazard.category];
   return (
-    <CircleMarker
-      center={[hazard.latitude, hazard.longitude]}
-      radius={6 + hazard.severity * 2}
+    <Marker
+      position={[hazard.location.lat, hazard.location.lon]}
+      icon={icons[hazard.category]}
+      title={label + ' · ' + sourceLabels[hazard.source]}
       bubblingMouseEvents={false}
-      pathOptions={{
-        color: category.color,
-        fillColor: category.color,
-        fillOpacity: 0.8,
-        weight: 2
-      }}
     >
-      <Popup>
-        <strong>{category.name}</strong>
+      <Popup maxWidth={210} autoPanPadding={popupPadding}>
+        <strong>{label}</strong>
+        <p>{sourceLabels[hazard.source]}</p>
         <p>{hazard.description}</p>
-        <p>Серьёзность: {hazard.severity}/3</p>
-        <p>Номер: {hazard.id}</p>
-        <p>Демонстрационные данные</p>
+        <p>Серьёзность: {hazard.severity} / 5</p>
       </Popup>
-    </CircleMarker>
+    </Marker>
   );
 }
-
-export default HazardMarker;
