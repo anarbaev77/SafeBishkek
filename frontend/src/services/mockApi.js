@@ -37,7 +37,24 @@ function unavailable() {
 export const mockApi = {
   health: unavailable,
   getEnvironment: unavailable,
-  reportHazard: unavailable,
+  reportHazard({ category, severity, description, location }, signal) {
+  signal?.throwIfAborted();
+
+  const now = new Date().toISOString();
+
+  return {
+    id: crypto.randomUUID(),
+    category,
+    severity,
+    description,
+    location,
+    status: 'pending',
+    source: 'demo',
+    created_at: now,
+    updated_at: now,
+    expires_at: null
+  };
+},
   getModerationHazards: unavailable,
   moderateHazard: unavailable,
 
