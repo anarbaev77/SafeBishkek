@@ -6,7 +6,7 @@ const categories = [
   { id: 'LIGHTING', name: 'Плохое освещение', color: '#9333ea' }
 ];
 
-function HazardFilter({ selected, onChange }) {
+function HazardFilter({ selected, onChange, showCrashes, onCrashesChange }) {
   function toggleCategory(id) {
     if (selected.includes(id)) {
       onChange(selected.filter(item => item !== id));
@@ -38,6 +38,15 @@ function HazardFilter({ selected, onChange }) {
             {category.name}
           </label>
         ))}
+        <label className="filter-item">
+          <input
+            type="checkbox"
+            checked={showCrashes}
+            onChange={event => onCrashesChange(event.target.checked)}
+          />
+          <span className="crash-symbol" aria-hidden="true">!</span>
+          ДТП
+        </label>
       </div>
     </div>
   );

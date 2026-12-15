@@ -1,4 +1,6 @@
 
+import CrashMarker from './CrashMarker.jsx';
+import { crashes } from '../data/crashes.js';
 import HazardFilter from './HazardFilter.jsx';
 import { hazards } from '../data/hazards.js';
 import HazardMarker from './HazardMarker.jsx';
@@ -30,13 +32,13 @@ function MapView() {
   const [pointB, setPointB] = useState(null);
   const [routes, setRoutes] = useState(null);
   const [error, setError] = useState('');
-const [selectedCategories, setSelectedCategories] = useState([
-  'ICE',
-  'SNOW',
-  'SIDEWALK',
-  'LIGHTING'
-]);
-
+  const [selectedCategories, setSelectedCategories] = useState([
+    'ICE',
+    'SNOW',
+    'SIDEWALK',
+    'LIGHTING'
+  ]);
+  const [showCrashes, setShowCrashes] = useState(true);
 
   function handleSelect(position) {
     if (!pointA) {
@@ -73,33 +75,26 @@ const [selectedCategories, setSelectedCategories] = useState([
           : 'Обе точки выбраны'}
       </p>
 
-      <button onClick={resetPoints}>
-        Сбросить точки
-      </button>
-
-      <button
-        onClick={handleBuildRoutes}
-        disabled={!pointA || !pointB}
-        style={{ marginLeft: '10px' }}
-      >
-        Построить маршруты
-      </button>
+      <div className="route-actions">
+        <button onClick={resetPoints}>Сбросить точки</button>
+        <button onClick={handleBuildRoutes} disabled={!pointA || !pointB}>
+          Построить маршруты
+        </button>
+      </div>
 
       {error && <p role="alert">{error}</p>}
 
-<HazardFilter
-  selected={selectedCategories}
-  onChange={setSelectedCategories}
-/>
+      <HazardFilter
+        selected={selectedCategories}
+        onChange={setSelectedCategories}
+        showCrashes={showCrashes}
+        onCrashesChange={setShowCrashes}
+      />
 
       <MapContainer
+        className="safety-map"
         center={[42.8746, 74.5698]}
         zoom={13}
-        style={{
-          height: '60vh',
-          width: '100%',
-          marginTop: '12px'
-        }}
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -124,6 +119,10 @@ const [selectedCategories, setSelectedCategories] = useState([
 
 
 
+
+        {showCrashes && crashes.map(crash => (
+          <CrashMarker key={crash.id} crash={crash} />
+        ))}
 
         {pointA && (
           <CircleMarker
