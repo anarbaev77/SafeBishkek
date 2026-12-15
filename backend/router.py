@@ -352,7 +352,7 @@ def health():
     response_model=PlacesResponse,
 )
 def search_places(
-    q: str = Query(...),
+    q: str = Query(..., alias="query"),
     limit: int = Query(default=10, ge=1, le=50),
 ):
     query = q.strip().casefold()
