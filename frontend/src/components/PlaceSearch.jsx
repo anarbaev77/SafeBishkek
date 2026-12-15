@@ -14,10 +14,10 @@ export default function PlaceSearch({ onSelect }) {
 
   return (
     <section aria-label="Поиск места">
-      <form className="route-actions" onSubmit={submit}>
-        <label>
-          Найти место
-          <input value={query} maxLength={100} required onChange={event => {
+      <form className="place-search" onSubmit={submit}>
+        <label className="search-query">
+          Поиск адреса или места
+          <input type="search" placeholder="Например, Ала-Тоо" value={query} maxLength={100} required onChange={event => {
             setQuery(event.target.value);
             search.reset();
           }} />
@@ -25,11 +25,11 @@ export default function PlaceSearch({ onSelect }) {
         <label>
           Точка маршрута
           <select value={target} onChange={event => setTarget(event.target.value)}>
-            <option>A</option>
-            <option>B</option>
+            <option value="A">A · Откуда</option>
+            <option value="B">B · Куда</option>
           </select>
         </label>
-        <button disabled={!query.trim() || search.status === 'loading'}>Найти</button>
+        <button className="button-secondary" disabled={!query.trim() || search.status === 'loading'}>Найти</button>
       </form>
       {search.status === 'loading' && <p role="status">Поиск…</p>}
       {search.error && <p role="alert">{search.error.message}</p>}
