@@ -1,12 +1,13 @@
 import { divIcon, point } from 'leaflet';
 import { Marker, Popup } from 'react-leaflet';
+import { hazardGlyphs } from './hazardAppearance.js';
 import { hazardCategories } from '../data/hazardCategories.js';
 
 const icons = Object.fromEntries(Object.entries(hazardCategories).map(([category, { color }]) => [
   category,
   divIcon({
     className: 'hazard-marker',
-    html: '<span aria-hidden="true" style="background:' + color + '">!</span>',
+    html: `<span aria-hidden="true" style="background:${color}">${hazardGlyphs[category]}</span>`,
     iconSize: [44, 44],
     iconAnchor: [22, 22],
     popupAnchor: [0, -16]
@@ -28,11 +29,11 @@ export default function HazardMarker({ hazard }) {
       title={label + ' · ' + sourceLabels[hazard.source]}
       bubblingMouseEvents={false}
     >
-      <Popup maxWidth={210} autoPanPadding={popupPadding}>
+      <Popup className="hazard-popup" maxWidth={210} autoPanPadding={popupPadding}>
         <strong>{label}</strong>
-        <p>{sourceLabels[hazard.source]}</p>
+        <p className="source-badge">{sourceLabels[hazard.source]}</p>
         <p>{hazard.description}</p>
-        <p>Серьёзность: {hazard.severity} / 5</p>
+        <p className="hazard-severity">Серьёзность <strong>{hazard.severity} / 5</strong></p>
       </Popup>
     </Marker>
   );
