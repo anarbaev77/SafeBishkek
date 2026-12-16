@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# GIS assets downloaded from GIS Release v1.0.0
+/backend/graph_bishkek.json
+/backend/places_clean.json
+/Data/processed/service_area.geojson

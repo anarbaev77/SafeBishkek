@@ -1,0 +1,43 @@
+{
+  "case": "center_west",
+  "from": {
+    "lat": 42.871194,
+    "lon": 74.602002
+  },
+  "to": {
+    "lat": 42.86816,
+    "lon": 74.574072
+  },
+  "demo_hazard": {
+    "id": "test-only",
+    "status": "approved",
+    "source": "real",
+    "category": "obstacle",
+    "severity": 5,
+    "expires_at": null,
+    "location": {
+      "lat": 42.867661,
+      "lon": 74.590694
+    }
+  },
+  "baseline": {
+    "shortest": {
+      "distance_m": 2572.5,
+      "risk_score": 30.37
+    },
+    "safer": {
+      "distance_m": 3020.8,
+      "risk_score": 11.98
+    }
+  },
+  "with_hazard": {
+    "shortest": {
+      "distance_m": 2572.5,
+      "risk_score": 32.33
+    },
+    "safer": {
+      "distance_m": 3020.8,
+      "risk_score": 11.98
+    }
+  }
+}
