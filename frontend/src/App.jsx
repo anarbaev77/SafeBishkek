@@ -1,13 +1,18 @@
-
 import MapView from './components/MapView.jsx';
 import './App.css';
 
 function App() {
   return (
     <div className="app">
-      <header className="header">
-        <h1>SafeBishkek</h1>
-        <p>Безопасные пешеходные маршруты Бишкека</p>
+      <header className="site-header">
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true"><span>✓</span></span>
+          <div>
+            <h1>SafeBishkek</h1>
+            <p>Пешеходная навигация</p>
+          </div>
+        </div>
+        <span className="header-location"><span aria-hidden="true" /> Бишкек</span>
       </header>
 
       <main>
