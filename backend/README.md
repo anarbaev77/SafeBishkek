@@ -1,335 +1,432 @@
 # SafeBishkek Backend API v1.2
 
-Backend-сервис платформы безопасной пешеходной
-навигации по городу Бишкек.
+**AIU Hackathon — Smart City Safety Navigation**
 
-## 1. Назначение
+Backend-сервис SafeBishkek обеспечивает REST API для безопасной пешеходной навигации по Бишкеку, поиска городских объектов, обработки пользовательских сообщений об опасностях и получения данных окружающей среды.
 
-Backend предоставляет REST API для:
+## 1. Основные возможности
 
-- построения кратчайшего маршрута;
-- построения альтернативного маршрута с меньшим риском;
-- поиска городских объектов;
-- получения информации об опасностях;
-- отправки пользовательских сообщений об опасностях;
-- модерации сообщений;
-- получения данных окружающей среды.
+- Shortest — кратчайший доступный пешеходный маршрут.
+- Safer — альтернативный маршрут с меньшим расчётным риском.
+- Поиск городских объектов.
+- Получение и отправка сообщений об опасностях.
+- Модерация пользовательских сообщений.
+- PostgreSQL / PostGIS для постоянного хранения данных.
+- GIS-фильтрация и проверка зоны обслуживания.
+- Получение данных погоды и качества воздуха.
 
 ## 2. Технологический стек
 
-- Python
+- Python 3.12
 - FastAPI
 - Uvicorn
 - Pydantic
-- Starlette
+- SQLAlchemy
+- PostgreSQL 16
+- PostGIS 3.7
+- Alembic
 - Shapely
 - OpenStreetMap
-- PostgreSQL / PostGIS — интеграция Issue #6
-- SQLAlchemy / Alembic — интеграция Issue #6
+- GeoJSON
 
-Локальное тестирование выполнено на Python 3.14.4.
-
-## 3. Структура backend
+## 3. Структура проекта
 
 ```text
-backend/
-├── main.py
-├── router.py
-├── routing.py
-├── schemas.py
-├── config.py
-├── errors.py
-├── graph_bishkek.json
-├── places_clean.json
-├── requirements.txt
-├── requirements-dev.txt
-├── .env.example
-└── README.md
+SafeBishkek/
+├── .github/
+│   └── workflows/
+│       └── backend-db-tests.yml
+├── Data/
+│   └── processed/
+│       └── service_area.geojson
+├── backend/
+│   ├── alembic/
+│   ├── db/
+│   ├── tests/
+│   ├── main.py
+│   ├── router.py
+│   ├── routing.py
+│   ├── schemas.py
+│   ├── config.py
+│   ├── errors.py
+│   ├── requirements.txt
+│   ├── requirements-db.txt
+│   ├── requirements-dev.txt
+│   ├── requirements-db-test.txt
+│   └── .env.example
+└── GIS documentation
 ```
 
-Назначение основных файлов:
+GIS-файлы загружаются из отдельного опубликованного GIS Release и не хранятся непосредственно в основном Git-репозитории.
 
-- main.py — создание FastAPI-приложения, CORS и OpenAPI.
-- router.py — реализация REST API.
-- routing.py — движок пешеходной маршрутизации.
-- schemas.py — модели запросов и ответов.
-- config.py — настройки приложения.
-- errors.py — единый формат ошибок и Request ID.
-- graph_bishkek.json — локальный граф маршрутизации.
-- places_clean.json — данные городских объектов.
-- requirements.txt — основные зависимости.
-- requirements-dev.txt — зависимости тестирования.
-- .env.example — шаблон переменных окружения.
+## 4. Требования
 
-Файлы incidents_store.py и hazards_store.py относятся
-к предыдущей и временной реализациям хранения данных.
-Новый API напрямую их не использует.
+Для локального запуска необходимы:
 
-## 4. Установка зависимостей
+- Python 3.12;
+- Docker Desktop с Docker Compose;
+- Git;
+- доступ к GIS Release v1.0.0;
+- свободный локальный порт 5432.
 
-Из корневой папки проекта:
+## 5. Установка из чистого клона
+
+Клонировать проект:
+
+```powershell
+git clone https://github.com/anarbaev77/SafeBishkek.git
+cd SafeBishkek
+```
+
+### 5.1. Установка Python-зависимостей
 
 ```powershell
 cd backend
 py -m pip install -r requirements.txt
+py -m pip install -r requirements-db.txt
 ```
 
-Для разработки и тестирования:
+### 5.2. Настройка окружения
 
-```powershell
-py -m pip install -r requirements-dev.txt
-```
-
-Для командной разработки рекомендуется отдельное
-виртуальное окружение Python.
-
-Зависимости базы данных предоставляются в рамках
-Issue #6.
-
-## 5. Настройка окружения
-
-При отсутствии существующего файла .env:
+Создать локальный `.env`:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Основные параметры:
+Открыть `.env`:
 
-| Переменная | Назначение |
+```powershell
+notepad .env
+```
+
+Настроить необходимые параметры:
+
+```dotenv
+DATABASE_URL=postgresql+psycopg://safebishkek:YOUR_PASSWORD@127.0.0.1:5432/safebishkek
+POSTGRES_PASSWORD=YOUR_PASSWORD
+MODERATOR_TOKEN=YOUR_LOCAL_SECRET
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+GRAPH_PATH=graph_bishkek.json
+PLACES_PATH=places_clean.json
+SERVICE_AREA_PATH=../Data/processed/service_area.geojson
+```
+Дополнительные параметры PostgreSQL предоставляются в
+`backend/.env.db.example`.
+
+При настройке чистого клона необходимо перенести
+`POSTGRES_PASSWORD` и `DATABASE_URL` из этого файла
+в существующий `backend/.env`, не перезаписывая его.
+
+
+Использовать собственный локальный пароль вместо `YOUR_PASSWORD`. Пароль в `DATABASE_URL` должен совпадать с `POSTGRES_PASSWORD`.
+
+Не публиковать `.env`, реальные пароли и токены в Git.
+
+### 5.3. Запуск PostgreSQL / PostGIS
+
+Все команды этого раздела выполняются из папки `backend`.
+
+Запустить PostgreSQL / PostGIS:
+
+```powershell
+docker compose -f docker-compose.db.yml up -d
+```
+
+Проверить состояние базы:
+
+```powershell
+docker compose -f docker-compose.db.yml ps
+```
+
+Дождаться состояния `healthy`.
+
+После запуска базы перейти в корень репозитория:
+
+```powershell
+cd ..
+```
+
+### 5.4. Загрузка GIS-ресурсов
+
+Официальный согласованный GIS Release v1.0.0:
+
+https://github.com/anarbaev77/SafeBishkek-GIS-Data/releases/download/v1.0.0/safebishkek-gis-v1.zip
+
+Загрузка и распаковка выполняются из корня репозитория.
+
+```powershell
+$zip = "$env:TEMP\safebishkek-gis-v1.zip"
+
+Invoke-WebRequest `
+  -Uri "https://github.com/anarbaev77/SafeBishkek-GIS-Data/releases/download/v1.0.0/safebishkek-gis-v1.zip" `
+  -OutFile $zip
+
+Expand-Archive -Path $zip -DestinationPath . -Force
+```
+
+После распаковки должны существовать:
+
+```text
+backend/graph_bishkek.json
+backend/places_clean.json
+Data/processed/service_area.geojson
+OSM_ATTRIBUTION_AND_LICENSE.md
+```
+
+После загрузки GIS-ресурсов вернуться в папку `backend`:
+
+```powershell
+cd backend
+```
+
+Пути, используемые Backend:
+
+| Переменная | Значение |
 |---|---|
-| DEMO_MODE | Настройка демонстрационного режима |
-| DATABASE_URL | Подключение PostgreSQL |
-| MODERATOR_TOKEN | Секретный токен модератора |
-| CORS_ORIGINS | Разрешённые адреса frontend |
-| GRAPH_PATH | Путь к графу маршрутизации |
-| PLACES_PATH | Путь к городским объектам |
-| ENVIRONMENT_PATH | Данные окружающей среды |
-| SERVICE_AREA_PATH | Географические границы |
-| SNAP_MAX_DISTANCE_M | Максимальное расстояние привязки |
-| WALK_SPEED_KMH | Расчётная скорость ходьбы |
-| DUPLICATE_RADIUS_M | Радиус поиска дубликатов |
-| DUPLICATE_WINDOW_MIN | Интервал поиска дубликатов |
-| RATE_LIMIT_PER_MIN | Ограничение запросов |
+| GRAPH_PATH | graph_bishkek.json |
+| PLACES_PATH | places_clean.json |
+| SERVICE_AREA_PATH | ../Data/processed/service_area.geojson |
 
-Относительные пути разрешаются относительно backend/.
+На Render загрузка и распаковка GIS Release v1.0.0 выполняются существующей Build Command. Создавать дополнительный механизм загрузки не требуется.
 
-Настоящие пароли, токены и файл .env нельзя
-публиковать в Git.
+### 5.5. Миграции базы данных
 
-## 6. Запуск сервера
+Из папки `backend`:
 
-Из папки backend:
+```powershell
+py -m alembic upgrade head
+```
+
+Эта команда применяет актуальную схему PostgreSQL/PostGIS.
+
+### 5.6. Запуск FastAPI
+
+Из папки `backend`:
 
 ```powershell
 py -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Адреса:
+Локальные адреса:
 
 - API: http://127.0.0.1:8000/api
 - Swagger: http://127.0.0.1:8000/docs
 - ReDoc: http://127.0.0.1:8000/redoc
 - OpenAPI: http://127.0.0.1:8000/openapi.json
 
-Без настроенной базы данных зависимые от неё
-операции возвращают HTTP 503 SERVICE_UNAVAILABLE.
+## 6. Render Deployment
 
-## 7. API endpoints
+Production API:
 
-| Метод | Endpoint | Назначение |
+https://safebishkek-api.onrender.com
+
+Render использует существующие проверенные команды.
+
+### Build Command
+
+```bash
+pip install -r backend/requirements.txt -r backend/requirements-db.txt && curl -fL --retry 3 https://github.com/anarbaev77/SafeBishkek-GIS-Data/releases/download/v1.0.0/safebishkek-gis-v1.zip -o /tmp/safebishkek-gis.zip && python -m zipfile -e /tmp/safebishkek-gis.zip . && test -s backend/graph_bishkek.json && test -s backend/places_clean.json && test -s Data/processed/service_area.geojson
+```
+
+### Start Command
+
+```bash
+cd backend && python -m alembic upgrade head && python -m uvicorn main:app --host 0.0.0.0 --port "$PORT"
+```
+
+Root Directory: repository root (empty setting).
+
+GIS Release is downloaded during the build. GIS source files are not committed to the main repository.
+
+## 7. API Endpoints
+
+| Method | Endpoint | Purpose |
 |---|---|---|
-| GET | /api/health | Проверка состояния сервиса |
-| GET | /api/places/search | Поиск городских объектов |
-| GET | /api/routes | Построение маршрутов |
-| GET | /api/hazards | Получение активных опасностей |
-| POST | /api/hazards | Создание сообщения об опасности |
-| GET | /api/moderation/hazards | Список сообщений для модерации |
-| PATCH | /api/hazards/{id}/moderate | Модерация сообщения |
-| GET | /api/environment | Данные окружающей среды |
+| GET | /api/health | Service and database health |
+| GET | /api/places/search | Search places |
+| GET | /api/routes | Calculate Shortest and Safer |
+| GET | /api/hazards | Public approved hazards |
+| POST | /api/hazards | Submit a hazard |
+| GET | /api/moderation/hazards | Moderation queue |
+| PATCH | /api/hazards/{id}/moderate | Moderate a hazard |
+| GET | /api/environment | Environmental data |
 
-API реализуется согласно API_CONTRACT_v1.2.md.
+Full API contract: `docs/API_CONTRACT_v1.2.md`.
 
-## 8. Маршрутизация
+## 8. Routing
 
-Движок рассчитывает два варианта:
+The routing engine calculates:
 
-- shortest — кратчайший доступный маршрут;
-- safer — альтернативный маршрут с меньшим риском.
+- Shortest — shortest available route in the pedestrian graph.
+- Safer — alternative route with lower preliminary risk.
 
-Основные правила:
+Routing constraints:
 
-- риск оценивается по шкале от 0 до 100;
-- большее значение означает больший расчётный риск;
-- длина альтернативы не превышает 1.5 длины
-  кратчайшего маршрута;
-- риск альтернативы должен быть строго ниже;
-- недоступные участки исключаются из поиска;
-- при отсутствии подходящей альтернативы safer=null;
-- подтверждённые активные опасности учитываются
-  при новом расчёте маршрута;
-- pending, rejected, expired и demo-опасности
-  не участвуют в обычной маршрутизации.
+- Safer distance must not exceed 1.5 times Shortest distance.
+- Safer must have strictly lower calculated risk.
+- Blocked and excluded edges are not used.
+- If no qualifying alternative exists, Safer is unavailable.
+- `trunk` and `trunk_link` roads are excluded from pedestrian routing.
 
-Геометрия маршрута возвращается в формате GeoJSON
-LineString с порядком координат [longitude, latitude].
+Risk score ranges from 0 to 100. Higher values indicate greater estimated risk.
 
-Расстояние до опасности рассчитывается относительно
-отрезков маршрута, а не только их центральных точек.
+Confirmed, active and applicable hazards may influence subsequent route calculations.
 
-Текущая модель риска предварительная.
-Полный обход каждой опасности не гарантируется.
+## 9. Hazard Moderation
 
-Окончательные веса факторов риска и правила оценки
-покрытия данных согласовываются в Issue #14.
+Hazard statuses:
 
-## 9. Модерация опасностей
+- `pending` — awaiting moderator review.
+- `approved` — approved by a moderator.
+- `rejected` — rejected by a moderator.
 
-Предусмотрены три статуса:
+New user submissions receive `pending` status.
 
-- pending — ожидает проверки;
-- approved — подтверждена;
-- rejected — отклонена.
+Only applicable approved and active hazards affect normal public routing.
 
-Новые пользовательские сообщения получают pending.
-
-Только подтверждённые, активные и применимые
-опасности могут влиять на обычную маршрутизацию.
-
-Операции модерации защищены Bearer-токеном:
+Moderator operations require:
 
 ```http
 Authorization: Bearer <MODERATOR_TOKEN>
 ```
 
-Хранение сообщений и истории модерации
-интегрируется с PostgreSQL / PostGIS в Issue #6.
+Hazard persistence and moderation history use PostgreSQL/PostGIS.
 
-## 10. Обработка ошибок
+Synthetic test hazards and demonstration fixtures are for isolated testing only. They must never be imported or presented as real user-submitted hazards.
 
-API использует единый формат ошибок:
+## 10. Database
 
-```json
-{
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Invalid request",
-    "details": null,
-    "request_id": "req_example"
-  }
-}
+Database technology:
+
+- PostgreSQL 16;
+- PostGIS 3.7;
+- SQLAlchemy;
+- Alembic.
+
+Main database entities include:
+
+- hazards;
+- reports;
+- moderation_log;
+- road_segments;
+- segment_risk.
+
+The initial database schema is defined in:
+
+```text
+backend/alembic/versions/0001_create_safebishkek_tables.py
 ```
 
-Основные HTTP-статусы:
+Apply migrations with:
 
-- 400 — ошибка валидации;
-- 401 — ошибка авторизации;
-- 403 — доступ запрещён;
-- 404 — объект или маршрут не найден;
-- 409 — конфликт или дубликат;
-- 422 — координаты вне покрытия графа;
-- 429 — превышение ограничения запросов;
-- 500 — внутренняя ошибка;
-- 503 — обязательный ресурс недоступен.
+```powershell
+py -m alembic upgrade head
+```
 
-Для идентификации запросов используется X-Request-Id.
+## 11. GIS Data Attribution and Limitations
 
-## 11. Локальное тестирование
+GIS source:
 
-В ходе разработки проверены:
+SafeBishkek GIS Release v1.0.0.
 
-- синтаксис и импорт Python-модулей;
-- запуск FastAPI;
-- Swagger и OpenAPI;
-- CORS;
-- обработка некорректных запросов;
-- авторизация модератора;
-- поиск городских объектов;
-- получение данных окружающей среды;
-- валидация ответов API;
-- пять предварительных контрольных маршрутов;
-- расчёт расстояния от точки до отрезка;
-- пересчёт риска при добавлении опасности;
-- динамическое изменение геометрии маршрута;
-- геометрические операции Shapely.
+OpenStreetMap contributors:
 
-Пример успешного теста динамической маршрутизации:
+https://www.openstreetmap.org/copyright
 
-| Показатель | Значение |
-|---|---|
-| Риск кратчайшего маршрута | 29.31 |
-| Риск альтернативного маршрута | 17.24 |
-| Коэффициент длины | 1.0224 |
-| Расстояние до тестовой опасности | 117.09 м |
-| Изменение геометрии | True |
-| Обход радиуса опасности 50 м | True |
+License:
 
-Этот результат получен на локальном графе
-с искусственно добавленной опасностью.
+Open Database License (ODbL) 1.0:
 
-Тест подтверждает возможность динамического
-перестроения в конкретном сценарии, но не является
-гарантией обхода всех опасностей.
+https://opendatacommons.org/licenses/odbl/1-0/
 
-## 12. Текущее состояние интеграции
+Preserve `OSM_ATTRIBUTION_AND_LICENSE.md` when redistributing GIS data.
 
-Issue #4 — Backend:
+Public interactive maps must visibly credit:
 
-- основные модели API реализованы;
-- восемь API-операций реализованы;
-- Swagger и CORS настроены;
-- предварительная маршрутизация реализована;
-- обработка ошибок реализована;
-- конфигурация и зависимости подготовлены;
-- итоговая проверка и интеграция ещё необходимы.
+© OpenStreetMap contributors
 
-Issue #6 — Database:
+with a link to the copyright information.
 
-- PostgreSQL / PostGIS;
-- SQLAlchemy;
-- Alembic;
-- репозиторий опасностей;
-- постоянное хранение данных;
-- история модерации;
-- интеграционные тесты.
+### Current GIS limitations
 
-Issue #14 — GIS:
+- The graph contains 105,239 nodes and 124,668 source edges.
+- The current backend excludes 695 `trunk` / `trunk_link` edges.
+- The filtered graph contains 79 connected components.
+- The largest component contains 101,401 nodes (96.35% of all source nodes).
+- Service Area is an approximate operational coverage polygon, not an official administrative boundary.
+- Lighting and sidewalk metadata are incomplete.
+- Detailed original edge geometries and pedestrian access metadata are unavailable for many source edges.
+- Separate connected components may not have routes between them.
+- Endpoint snapping and graph coverage are checked by the backend.
 
-- окончательный граф маршрутизации;
-- географические границы обслуживаемой территории;
-- окончательная формула риска;
-- правила оценки покрытия данных;
-- согласованные контрольные маршруты.
+Unknown infrastructure attributes must not be interpreted as confirmed absence.
 
-## 13. Известные ограничения
+## 12. Risk Model and Environmental Data
 
-- Полноценная интеграция PostgreSQL ещё не проверена.
-- Управление сессиями базы данных требует перехода
-  на согласованную схему FastAPI Depends.
-- Географические границы ожидаются от GIS.
-- Модель риска и покрытие данных предварительные.
-- Полный обход каждой опасности не гарантируется.
-- Поиск альтернативы не гарантирует глобально
-  оптимальный маршрут по риску.
-- Данные окружающей среды являются снимком данных,
-  а не измерениями в реальном времени на каждой улице.
-- Изоляция полноценного демонстрационного режима
-  требует дополнительной реализации.
-- Ограничение частоты запросов действует
-  в пределах одного процесса приложения.
-- Локальные файлы графа и городских объектов
-  требуют согласования перед публикацией.
+Risk scores are preliminary algorithmic estimates, not measured probabilities of injury.
 
-## 14. Безопасность
+The current model has incomplete source attributes and limited coverage.
 
-- Не публиковать DATABASE_URL с реальными паролями.
-- Не публиковать MODERATOR_TOKEN.
-- Не передавать токен модератора во frontend.
-- Использовать HTTPS при публичном развёртывании.
-- Не считать расчётный маршрут гарантированно безопасным.
+Environmental data are model-based snapshots, not live measurements on every street.
 
-## 15. Версия
+Temperature alone does not confirm ice or slippery pavement.
 
-SafeBishkek Backend API v1.2.0
+The application must not describe any route as guaranteed safe.
 
-Статус: разработка и интеграционное тестирование.
+## 13. Demonstration Data
+
+Demonstration and synthetic test data are used to validate:
+
+- route recalculation;
+- hazard penalties;
+- API responses;
+- moderation workflows;
+- expected routing behaviour.
+
+Synthetic fixtures must remain separate from real user reports and production hazard records.
+
+Do not automatically import demonstration hazards into the production database.
+
+## 14. Testing and Validation
+
+GitHub Actions workflow:
+
+```text
+.github/workflows/backend-db-tests.yml
+```
+
+Accepted database test results:
+
+- Database unit tests: 23 passed.
+- PostgreSQL/PostGIS tests: 8 passed.
+- Total: 31 passed.
+
+Additional accepted validation:
+
+- Backend / Frontend API integration E2E.
+- Hazard submission and moderation.
+- GIS Release v1.0.0 validation.
+- Four routing control pairs reviewed by the Team Lead.
+- `trunk` / `trunk_link` filtering.
+- Safer distance and preliminary risk constraints.
+
+Warnings that do not affect MVP test results are documented separately.
+
+## 15. Security
+
+- Keep `.env` outside Git.
+- Never expose `DATABASE_URL` credentials.
+- Never expose `MODERATOR_TOKEN`.
+- Never put moderator credentials in frontend configuration.
+- Use HTTPS for public deployment.
+- Keep moderator endpoints protected.
+- Do not treat synthetic test data as real incidents.
+
+## 16. Version and Project Status
+
+SafeBishkek Backend API v1.2.0.
+
+Backend functionality, PostgreSQL/PostGIS integration and database CI have been accepted by the Team Lead.
+
+Final release is subject to Pull Request review, merge into `main`, controlled Render deployment and production smoke testing.
