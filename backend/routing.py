@@ -34,6 +34,8 @@ EXCLUDED_HIGHWAYS = {
     "raceway",
     "motorway",
     "motorway_link",
+    "trunk",
+    "trunk_link",
 }
 
 
