@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import json
 import secrets
@@ -26,7 +26,6 @@ from schemas import (
     Hazard,
     HazardCategory,
     HazardStatus,
-    HazardSource,
     HazardCreate,
     HazardsResponse,
     HazardModerationUpdate,
@@ -534,7 +533,6 @@ def create_hazard(
 
                 hazard = repository.create_pending(
                     payload,
-                    now=utc_now(),
                     duplicate_radius_m=(
                         settings.duplicate_radius_m
                     ),
@@ -620,16 +618,6 @@ def moderate_hazard(
 ):
     require_moderator(authorization)
 
-    now = utc_now()
-
-    if (
-        payload.expires_at is not None
-        and payload.expires_at <= now
-    ):
-        raise validation_error(
-            "Expiration time must be in the future."
-        )
-
     components = get_db_components()
 
     get_session = components[0]
@@ -646,11 +634,10 @@ def moderate_hazard(
             with session.begin():
                 repository = HazardRepository(session)
 
-                hazard, newly_approved = repository.moderate(
+                hazard, routing_input_changed = repository.moderate(
                     id,
                     payload,
                     actor="moderator",
-                    now=now,
                 )
 
         finally:
@@ -680,19 +667,9 @@ def moderate_hazard(
             "Moderation changes could not be saved."
         ) from exc
 
-    routing_data_updated = (
-        newly_approved
-        and hazard.status == HazardStatus.approved
-        and hazard.source != HazardSource.demo
-        and (
-            hazard.expires_at is None
-            or hazard.expires_at > utc_now()
-        )
-    )
-
     return HazardModerationResponse(
         hazard=hazard,
-        routing_data_updated=routing_data_updated,
+        routing_data_updated=routing_input_changed,
     )
 
 
