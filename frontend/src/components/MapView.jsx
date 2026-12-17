@@ -10,6 +10,7 @@ import HazardReport from './HazardReport.jsx';
 import PlaceSearch from './PlaceSearch.jsx';
 import RouteComparison from './RouteComparison.jsx';
 import Environment from './Environment.jsx';
+import demoHazards from '../../../Data/demo/demo_hazards.json';
 import { hazardGlyphs } from './hazardAppearance.js';
 
 const defaultCenter = [42.8746, 74.6035];
@@ -79,6 +80,7 @@ export default function MapView() {
   const routes = useRequest();
   const demoPoints = useRequest();
   const hazards = useHazards();
+  const [showDemoHazards, setShowDemoHazards] = useState(false);
 
   function choosePoint(target, position, pan = false) {
     demoPoints.reset();
@@ -98,11 +100,17 @@ export default function MapView() {
     demoPoints.reset();
     setPoints({ A: null, B: null });
   }
+const canRoute = points.A && points.B && routes.status !== 'loading';
+const allHazards = !isDemo && showDemoHazards
+  ? [...hazards.items, ...demoHazards.items.filter(hazard =>
+      hazard.status === 'approved' && hazard.expires_at === null)]
+  : hazards.items;
 
-  const canRoute = points.A && points.B && routes.status !== 'loading';
-  const visibleHazards = hazards.items.filter(hazard => selectedCategories.includes(hazard.category));
-  const routeError = routes.error;
-  const noRoute = routeError?.code === 'ROUTE_NOT_FOUND';
+const visibleHazards = allHazards.filter(hazard =>
+  selectedCategories.includes(hazard.category));
+
+const routeError = routes.error;
+const noRoute = routeError?.code === 'ROUTE_NOT_FOUND';
 
   return (
     <div className="map-workspace">
@@ -204,7 +212,26 @@ export default function MapView() {
         </div>
       </section>
       <section className="map-layers" aria-label="Слои карты">
-        <HazardFilter selected={selectedCategories} onChange={setSelectedCategories} />
+        <HazardFilter selected={selectedCategories} onChange={setSelectedCategories}
+       />{!isDemo && (
+  <div>
+    <button
+      className="button-secondary"
+      onClick={() => setShowDemoHazards(!showDemoHazards)}
+    >
+      {showDemoHazards
+        ? 'Скрыть демо-опасности'
+        : 'Показать демо-опасности'}
+    </button>
+
+    {showDemoHazards && (
+      <p role="status">
+        ДЕМО: 10 условных опасностей.
+        Не являются реальными и не влияют на расчёт маршрута.
+      </p>
+    )}
+  </div>
+)}
         {hazards.status === 'loading' && <p role="status">Загрузка опасностей…</p>}
         {hazards.error && <div className="route-actions">
           <p role="alert">{hazards.error.message}</p>
